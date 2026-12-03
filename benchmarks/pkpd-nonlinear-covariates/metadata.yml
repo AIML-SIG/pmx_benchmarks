@@ -20,9 +20,9 @@ therapeutic_area: general
 n_subjects: 1300
 n_subjects_train: 300
 n_subjects_test: 1000
-n_observations: 20768
-n_observations_train: 4796
-n_observations_test: 15972
+n_observations: 18195
+n_observations_train: 4206
+n_observations_test: 13989
 tasks:
   - name: pk-prediction
     type: regression

@@ -1,5 +1,5 @@
 SETUP__:
-  description: Data dictionary for the IDR Covariate Discovery benchmark
+  description: Data dictionary for the pkpd-nonlinear-covariates benchmark
   glue:
     - "{{ short }}"
 
@@ -27,8 +27,7 @@ y_pk:
   unit: mg/L
   comment: >
     Plasma concentration (Central/V_c + additive Normal noise with
-    σ_PK = 0.02 mg/L). Missing for dose-event rows and for time points
-    reserved for PD-only sampling.
+    σ_PK = 0.02 mg/L). Missing only for dose-event rows.
 
 y_pd:
   short: Pharmacodynamic observation
@@ -36,8 +35,8 @@ y_pd:
   unit: response units
   comment: >
     Indirect response (R + additive Normal noise with σ_PD = 0.05).
-    Missing for dose-event rows and for the dense early PK-focused
-    samples shortly after each dose.
+    Missing for dose-event rows and for the two extra PK-only samples
+    taken after each dose.
 
 amt:
   short: Dose amount
@@ -55,38 +54,32 @@ cmt:
 c1:
   short: Abstract covariate 1
   type: numeric
-  source: Gamma(5, 2)
-  comment: "Affects S_max via saturation: c1 / (10 + c1)"
+  source: Gamma(shape=5, scale=2)
 
 c2:
   short: Abstract covariate 2
   type: numeric
-  source: Gamma(7, 3)
-  comment: "Affects n (Hill coefficient) via power: (c2 / 20)^0.75"
+  source: Gamma(shape=7, scale=3)
 
 c3:
   short: Abstract covariate 3
   type: numeric
   source: Normal(0, 1)
-  comment: "Affects K_a via interaction with c4: logistic(2 * c3 * c4)"
 
 c4:
   short: Abstract covariate 4
   type: numeric
   source: Normal(0, 1)
-  comment: "Affects K_a via interaction with c3: logistic(2 * c3 * c4)"
 
 c5:
   short: Abstract covariate 5
   type: numeric
-  source: Gamma(11, 1)
-  comment: "Affects K_out via ratio with c6: c5 / (c5 + c6)"
+  source: Gamma(shape=11, scale=1)
 
 c6:
   short: Abstract covariate 6
   type: numeric
-  source: Gamma(11, 1)
-  comment: "Affects K_out via ratio with c5: c5 / (c5 + c6)"
+  source: Gamma(shape=11, scale=1)
 
 split:
   short: Dataset split indicator

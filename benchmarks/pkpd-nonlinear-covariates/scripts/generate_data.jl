@@ -1,8 +1,8 @@
 #=
-IDR Covariate Discovery Benchmark - Data Generation Script
+pkpd-nonlinear-covariates benchmark - Data Generation Script
 
 This script generates the synthetic Indirect Response (IDR) dataset for the 
-covariate discovery benchmark. The data generation is fully reproducible via
+pkpd-nonlinear-covariates benchmark. The data generation is fully reproducible via
 StableRNGs with fixed seeds.
 
 To run:
