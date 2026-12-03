@@ -35,8 +35,8 @@ Data files can be accessed directly from this repository. Install Git LFS and ru
 import pandas as pd
 
 # Load a benchmark dataset
-train = pd.read_csv('benchmarks/example-pk-model-selection/data/train.csv', na = c('', 'NA', '.'))
-test = pd.read_csv('benchmarks/example-pk-model-selection/data/test.csv', na = c('', 'NA', '.'))
+train = pd.read_csv('benchmarks/example-pk-model-selection/data/train.csv', na_values=['.'])
+test = pd.read_csv('benchmarks/example-pk-model-selection/data/test.csv', na_values=['.'])
 ```
 
 ```r
