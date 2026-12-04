@@ -73,7 +73,7 @@ Each dataset should come with pre-defined tasks by the submitter. Ideally, these
 
 ### 4. Novel and motivated {#novelty-and-motivation}
 
-Submissions must include a **"letter to the editor" style motivation** — a dedicated section in the submission that:
+Submissions must include a **"letter to the editor" style motivation**, written in the pull request description, that:
 
 - States why this dataset should be added to the repository
 - Lists the most similar existing datasets (in this repository or elsewhere)

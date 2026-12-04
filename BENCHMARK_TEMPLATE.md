@@ -33,22 +33,6 @@ date: YYYY-MM-DD
 
 Brief overview of the benchmark (2-3 sentences).
 
-## Motivation
-
-*Required for all submissions. See [Scope & Eligibility](../../scope.qmd) for details.*
-
-**Why should this dataset be added to this repository?**
-
-...
-
-**Which existing datasets (in this repo or elsewhere) are most similar?**
-
-...
-
-**How is this submission concretely different enough to warrant inclusion?**
-
-...
-
 ## Background
 
 Context and motivation for this benchmark.

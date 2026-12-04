@@ -39,7 +39,7 @@ Not sure? See [Scope & Eligibility](https://aiml-sig.github.io/pmx_benchmarks/sc
 
 ### Required Files
 
-- [ ] `benchmarks/<dataset-name>/index.qmd` with all required sections (including Motivation)
+- [ ] `benchmarks/<dataset-name>/index.qmd` with all required sections
 - [ ] `benchmarks/<dataset-name>/data/train.csv`
 - [ ] `benchmarks/<dataset-name>/data/test.csv`
 - [ ] `benchmarks/<dataset-name>/data/data-dictionary.yml` (yspec-style YAML)
@@ -48,7 +48,7 @@ Not sure? See [Scope & Eligibility](https://aiml-sig.github.io/pmx_benchmarks/sc
 ### Documentation
 
 - [ ] Abstract clearly describes the benchmark
-- [ ] Motivation section is present (see above)
+- [ ] Motivation section above is filled in
 - [ ] Background and context are provided
 - [ ] Data generation process is documented (for synthetic data)
 - [ ] All variables described with units in the data dictionary
