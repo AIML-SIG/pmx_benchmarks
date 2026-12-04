@@ -26,23 +26,22 @@ y_pk:
   type: numeric
   unit: mg/L
   comment: >
-    Plasma concentration (Central/V_c + additive Normal noise with
-    σ_PK = 0.02 mg/L). Missing only for dose-event rows.
+    Plasma concentration with additive Normal residual error. Can be
+    negative. Missing only for dose-event rows.
 
 y_pd:
   short: Pharmacodynamic observation
   type: numeric
   unit: response units
   comment: >
-    Indirect response (R + additive Normal noise with σ_PD = 0.05).
-    Missing for dose-event rows and for the two extra PK-only samples
-    taken after each dose.
+    Response with additive Normal residual error. Missing for dose-event
+    rows and for the PK-only samples taken after a dose.
 
 amt:
   short: Dose amount
   type: numeric
   unit: mg
-  comment: 1.0 mg per dose event; missing or 0 for observation rows.
+  comment: 1.0 mg per dose event; 0 for observation rows.
 
 cmt:
   short: Compartment
@@ -54,32 +53,26 @@ cmt:
 c1:
   short: Abstract covariate 1
   type: numeric
-  source: Gamma(shape=5, scale=2)
 
 c2:
   short: Abstract covariate 2
   type: numeric
-  source: Gamma(shape=7, scale=3)
 
 c3:
   short: Abstract covariate 3
   type: numeric
-  source: Normal(0, 1)
 
 c4:
   short: Abstract covariate 4
   type: numeric
-  source: Normal(0, 1)
 
 c5:
   short: Abstract covariate 5
   type: numeric
-  source: Gamma(shape=11, scale=1)
 
 c6:
   short: Abstract covariate 6
   type: numeric
-  source: Gamma(shape=11, scale=1)
 
 split:
   short: Dataset split indicator

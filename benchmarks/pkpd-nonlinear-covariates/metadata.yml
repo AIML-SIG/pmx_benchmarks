@@ -1,13 +1,13 @@
 name: pkpd-nonlinear-covariates
 title: Nonlinear Covariate-Conditioned PK-PD Prediction
 version: 1.0.0
-date: 2026-12-03
+date: 2026-12-04
 goal: generic  # generic | grand_challenge
 authors:
   - name: Niklas Korsbo
     affiliation: Pumas-AI
     email: niklas@pumas.ai
-description: A synthetic PK-PD dataset from an indirect response model with complex nonlinear covariate effects. The task is covariate-only population prediction on held-out test subjects, scored by RMSE per endpoint.
+description: A synthetic PK-PD dataset in which baseline covariates explain part of the between-subject variability through nonlinear and interacting effects. The task is covariate-only prediction of PK and PD time courses on held-out test subjects, scored by RMSE per endpoint.
 keywords:
   - pharmacodynamics
   - indirect-response
@@ -20,19 +20,19 @@ therapeutic_area: general
 n_subjects: 1300
 n_subjects_train: 300
 n_subjects_test: 1000
-n_observations: 18195
-n_observations_train: 4206
-n_observations_test: 13989
+n_observations: 13133
+n_observations_train: 3012
+n_observations_test: 10121
 tasks:
   - name: pk-prediction
     type: regression
-    description: Covariate-only population prediction of PK concentration y_pk on held-out test subjects (no test-subject observations revealed). The structural model is given; covariate relationships and parameter values must be learned from the training data
+    description: Covariate-only population prediction of PK concentration y_pk on held-out test subjects (no test-subject observations revealed). The structural model is given; how parameters vary between subjects and with covariates must be learned from the training data
     target: y_pk
     output_format: {type: individual_predictions, columns: [id, time, pred_pk]}
     metric: rmse
   - name: pd-prediction
     type: regression
-    description: Covariate-only population prediction of PD response y_pd on held-out test subjects (no test-subject observations revealed). The structural model is given; covariate relationships and parameter values must be learned from the training data
+    description: Covariate-only population prediction of PD response y_pd on held-out test subjects (no test-subject observations revealed). The structural model is given; how parameters vary between subjects and with covariates must be learned from the training data
     target: y_pd
     output_format: {type: individual_predictions, columns: [id, time, pred_pd]}
     metric: rmse
