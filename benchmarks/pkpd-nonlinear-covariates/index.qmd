@@ -92,7 +92,7 @@ $$
 
 A standard covariate model with additive linear and log terms represents the power and saturation effects almost exactly (R-squared above 0.99), captures about a third of the mismatch effect, and none of the interaction.
 
-Further simplifications: all six covariates are relevant, they are sampled independently of each other, and every covariate effect acts on the typical value of a parameter only, so the between-subject variability around it does not depend on the covariates.
+Further simplifications: all six covariates are relevant, and every covariate effect acts on the typical value of a parameter only, so the between-subject variability around it does not depend on the covariates.
 
 :::
 
@@ -227,7 +227,7 @@ A good covariate model scores between the two on the test rows. A score above th
 What has been simplified:
 
 - **Uneven but clean sampling.** Subjects differ in how many samples they have, but nothing is missing for a reason: there is no dropout, and the sampling does not depend on the outcome.
-- **Simple covariates.** Six continuous abstract covariates, never missing, with no selection among many candidates. Further simplifications in how they are distributed and how they act are listed in the spoiler under *Covariate Effects*.
+- **Simple covariates.** Six continuous abstract covariates, sampled independently of each other and never missing. No correlation between covariates, no missingness, and no selection among many candidates. Further simplifications in how they act are listed in the spoiler under *Covariate Effects*.
 - **One dose level and route.** All subjects receive 1 to 3 doses of 1 mg. No test of generalisation across regimens.
 - **Known, correctly specified structure.** The structural model is given, and it is exactly the one that generated the data. This is the main limit on the benchmark's realism, and it is deliberate. The data-generating structure is a standard one that a conventional model-building search would try early and find. With the truth inside that search space, the conventional approach would be hard to beat, and the dataset could not judge structural model identification without a bias in its favour. The task therefore conditions on the structure being known and tests only what has to be learned beyond it. There is no test of structural model building or of robustness to a misspecified structure.
 - **Fast response.** The PD response follows the concentration closely, with little of the delay typical of indirect-response systems.
