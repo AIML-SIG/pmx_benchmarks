@@ -9,20 +9,23 @@ authors:
     email: niklas@pumas.ai
 description: A synthetic PK-PD dataset in which baseline covariates explain part of the between-subject variability through nonlinear and interacting effects. The task is covariate-only prediction of PK and PD time courses on held-out test subjects, scored by RMSE per endpoint.
 keywords:
-  - pharmacodynamics
-  - indirect-response
-  - predictive-modeling
-  - nonlinear-covariates
-  - synthetic-data
   - pk-pd
+  - covariate-modelling
+  - nonlinear-covariates
+  - mixed-effects
+  - shrinkage
+  - expected-prediction
+  - synthetic-data
+  - indirect-response
 data_type: synthetic
 therapeutic_area: general
 n_subjects: 1300
 n_subjects_train: 300
 n_subjects_test: 1000
-n_observations: 13133
-n_observations_train: 3012
-n_observations_test: 10121
+n_endpoints: 2
+n_observations: 23599
+n_observations_train: 5430
+n_observations_test: 18169
 tasks:
   - name: pk-prediction
     type: regression
