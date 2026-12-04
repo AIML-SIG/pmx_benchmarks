@@ -6,7 +6,13 @@ author:
   - name: Niklas Korsbo
     affiliation: Pumas-AI
 date: 2026-12-04
+resources:
+  - data/train.csv
+  - data/test.csv
+  - data/data-dictionary.yml
 ---
+
+**Data:** [train.csv](data/train.csv){download="train.csv"} | [test.csv](data/test.csv){download="test.csv"} | [data dictionary](data/data-dictionary.yml)
 
 ## Abstract
 
@@ -133,7 +139,7 @@ In total, each subject has 3 to 19 PK and 3 to 13 PD observations, 10 and 8 on a
 
 ### Variables
 
-The columns of `data/train.csv` and `data/test.csv` are documented in
+The columns of `data/train.csv` and `data/test.csv` (download links are at the top of this page) are documented in
 [`data/data-dictionary.yml`](data/data-dictionary.yml) using a
 [yspec](https://github.com/metrumresearchgroup/yspec)-style YAML schema.
 
