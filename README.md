@@ -101,7 +101,7 @@ All benchmarks must:
 - ✅ Be **well documented** (generative process or scenario description, yspec YAML data dictionary)
 - ✅ Have **associated tasks** with defined metrics
 - ✅ Have a **specified train/test split**
-- ✅ Include a **motivation section** (why this dataset, what's similar, what's different)
+- ✅ Include a **motivation** in the pull request description (why this dataset, what's similar, what's different)
 
 ## 🤝 Contributing
 

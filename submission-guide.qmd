@@ -15,7 +15,7 @@ Have an idea but no finished dataset? [Start with an issue](https://github.com/A
 | **Review process** | Structural + light novelty review | Proposed editorial triage, then full scientific peer review |
 | **Planned outcome** | Website listing; DOI once archival process is in place | Website listing; DOI once archival process is in place; possible featured status |
 
-All submissions must include a **motivation section** — see [§ Motivation](#motivation) below.
+All submissions must include a **motivation** in the pull request description — see [§ Motivation](#motivation) below.
 
 ---
 
@@ -45,13 +45,15 @@ Provide a pre-specified train/test split. Evaluation metrics are computed on the
 
 #### 5. Motivation {#motivation}
 
-Every submission must include a **"letter to the editor" style motivation** — a dedicated section in `index.qmd` with:
+Every submission must include a **"letter to the editor" style motivation**, written in the pull request description (the PR template has a section for it), with:
 
 - Why this dataset should be added to this repository
 - Which existing datasets (here or elsewhere) are most similar
 - How this submission is concretely different enough to warrant inclusion
 
 For Goal 1, one paragraph is sufficient. For Goal 2, a fuller justification is expected. Reviewers use this section to assess novelty.
+
+The motivation is addressed to reviewers, so it does not go in `index.qmd`. The benchmark page is for people who use the benchmark; say what it is for in the Abstract and Background.
 
 ---
 
@@ -93,7 +95,6 @@ Your main documentation file must include:
 
 - **Title and Authors**
 - **Abstract**: Brief overview
-- **Motivation**: Why this dataset belongs here (see [§ Motivation](#motivation))
 - **Background**: Context
 - **Data Generation** (for synthetic data): Detailed methodology
 - **Dataset Description**: Variables, sample size, study design

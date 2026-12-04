@@ -15,12 +15,6 @@ Use the [submission guide](../../submission-guide.qmd) and [benchmark template](
 
 The example uses a pharmacokinetic model-selection question to illustrate the required files: documentation, metadata, training and test data, and a YAML data dictionary. The intended tasks are structural model selection, covariate selection, and concentration prediction. The snippets alone cannot support these tasks; a full submission would supply sufficient data and a reproducible generative process.
 
-## Motivation
-
-A useful model-selection benchmark could compare methods against a known generating model using the same tasks and evaluation criteria. For example, a synthetic case could specify a two-compartment model, weight effects on clearance and central volume, and covariates with no true effects.
-
-A contributor would need to explain which existing datasets are most similar and how the new case adds value. This format example demonstrates the questions to address; it does not establish novelty or provide evidence for a particular generating model.
-
 ## Background
 
 Structural and covariate selection are common pharmacometric modeling decisions. A complete synthetic benchmark would document the true model, parameter values, variability, dosing and sampling schedules, and the simulation code or procedure needed to reproduce the data. No such generation code is included here, so the values in the snippets should not be treated as validated simulations of a two-compartment model.
