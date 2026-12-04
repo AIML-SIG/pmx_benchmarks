@@ -140,7 +140,8 @@ therapeutic_area: general  # or specific area
 n_subjects: 100
 n_subjects_train: 70
 n_subjects_test: 30
-n_observations: 500
+n_endpoints: 1         # distinct outcome variables, e.g. 2 for a PK and a PD endpoint
+n_observations: 500    # non-missing outcome values, summed over endpoints; dose records are not counted
 n_observations_train: 350
 n_observations_test: 150
 tasks:
