@@ -1,0 +1,82 @@
+SETUP__:
+  description: Data dictionary for the pkpd-nonlinear-covariates benchmark
+  glue:
+    - "{{ short }}"
+
+id:
+  short: Subject identifier
+  type: integer
+  comment: Unique integer per subject (1–300 train; 301–1300 test).
+
+time:
+  short: Time since first event
+  type: numeric
+  unit: hours
+  range: [0, ]
+
+evid:
+  short: Event identifier
+  type: integer
+  values:
+    0: observation
+    1: dose event
+
+y_pk:
+  short: Pharmacokinetic observation
+  type: numeric
+  unit: mg/L
+  comment: >
+    Plasma concentration with additive Normal residual error. Can be
+    negative. Missing only for dose-event rows.
+
+y_pd:
+  short: Pharmacodynamic observation
+  type: numeric
+  unit: response units
+  comment: >
+    Response with additive Normal residual error. Missing for dose-event
+    rows and for the PK-only samples taken after a dose.
+
+amt:
+  short: Dose amount
+  type: numeric
+  unit: mg
+  comment: 1.0 mg per dose event; missing for observation rows.
+
+cmt:
+  short: Compartment
+  type: integer
+  values:
+    1: Depot (for dosing events)
+  comment: Missing for observation rows.
+
+c1:
+  short: Abstract covariate 1
+  type: numeric
+
+c2:
+  short: Abstract covariate 2
+  type: numeric
+
+c3:
+  short: Abstract covariate 3
+  type: numeric
+
+c4:
+  short: Abstract covariate 4
+  type: numeric
+
+c5:
+  short: Abstract covariate 5
+  type: numeric
+
+c6:
+  short: Abstract covariate 6
+  type: numeric
+
+split:
+  short: Dataset split indicator
+  type: character
+  values:
+    train: Training set
+    test: Test set
