@@ -34,7 +34,7 @@ Covariates are usually included in pharmacometric models through linear or power
 
 A common shortcut is to fit a model without covariates, take each subject's estimated parameters, and look for covariate relationships in those estimates. The estimates are only as good as each subject's data: where the data say little, the estimate is pulled towards the population average, and the covariate signal is flattened with it. Here that pull differs between subjects and between parameters (see *How Informative Are the Data?*).
 
-Six numerical baseline covariates are provided. Ignoring them raises the best achievable test RMSE from 0.055 to 0.070 for PK and from 0.29 to 0.44 for PD (see *Task*).
+Six numerical baseline covariates are provided. On the test set, a model fitted without them scores an RMSE of 0.070 for PK and 0.44 for PD, where the true model scores 0.055 and 0.29 (see *Task*).
 
 ## Data Generation
 
@@ -211,12 +211,16 @@ $$
 
 The two numbers are reported separately.
 
-**Reference RMSEs.** The table gives two reference points per split, both computed with the true model and its true parameters:
+**What is scored.** The metric compares one number per observation with the observed value. The prediction that minimises squared error is the *expected prediction*: the expected value of the observation given the subject's covariates and doses, averaged over the between-subject variability that the covariates do not explain. This is EPRED in NONMEM terminology.
 
-- **True model (floor):** each prediction is the mean of simulated observations for that subject's covariates and doses, averaged over the random effects (Monte Carlo, 200 draws). Residual error and the random part of the between-subject variability cannot be predicted from covariates, so no covariate-only prediction can do meaningfully better.
-- **True model, covariates ignored:** the same, but with each subject's covariates replaced, in each of the 200 simulations, by those of a randomly chosen subject from the same split, so that the prediction averages over the covariate distribution. This is the best prediction that makes no use of the covariates.
+It is not the typical-subject prediction (PRED), which sets the random effects to zero. Because the model is nonlinear in its parameters, the curve of the typical subject is not the average curve, and it scores slightly worse. It is also not a predictive distribution. If you use a mixed-effects model, report its expected prediction, obtained by averaging over the random effects, not its typical-subject prediction. A model without random effects that is trained on squared error estimates the expected prediction directly.
 
-A good covariate model scores between the two on the test rows. A score above the upper reference is worse than the true model with the covariates ignored.
+**Reference RMSEs.** The table gives two reference points per split. Both are RMSEs of expected predictions. Each prediction is the mean of 200 simulated observations for that subject and time, with the random effects sampled from the model's distribution in every simulation, not set to zero:
+
+- **True model (floor):** the true model with its true parameters. Residual error and the random part of the between-subject variability cannot be predicted from covariates, so no covariate-only prediction can do meaningfully better. With 200 simulations the Monte Carlo error is a fraction of a percent, in the direction of a slightly too high floor.
+- **Model without covariates, fitted to the training data:** the covariate-free model described in *How Informative Are the Data?*. This is what the training data give without using the covariates.
+
+A good covariate model scores between the two on the test rows. A score above the upper reference is worse than not using the covariates at all.
 
 ```{=html}
 {{< include assets/dgm_baseline_rmse.html >}}

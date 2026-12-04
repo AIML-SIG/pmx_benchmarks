@@ -23,7 +23,6 @@ using StableRNGs
 using DataFrames
 using DataFramesMeta
 using CSV
-using Random: shuffle
 using CairoMakie
 using SummaryTables
 
@@ -123,7 +122,7 @@ end
 # Observation Time Generator
 # =============================================================================
 # Generates irregular observation times using a Gamma distribution
-get_obstimes(rng; N=15, tstop=10) = cumsum(rand(rng, Gamma(7, tstop / (7N)), N))
+get_obstimes(rng; N, tstop) = cumsum(rand(rng, Gamma(7, tstop / (7N)), N))
 
 # =============================================================================
 # Population Generator
@@ -140,7 +139,6 @@ p_true = init_params(truemod)
 
 n_train = 300
 n_test = 1000
-seed = 1234
 
 df = mapreduce(vcat, 1:(n_train+n_test)) do i
   rng = StableRNG(i)
@@ -320,39 +318,22 @@ end
 
 
 # =============================================================================
-# Reference RMSEs from the data-generating model (DGM)
+# Reference RMSEs
 # =============================================================================
-# Two reference points, both computed with the true model and true parameters:
+# Two reference points, both scored as expected predictions: each prediction is
+# ŷ = E_η[y | covariates, dose history, time], approximated by the Monte Carlo
+# average of simulated observations.
 #
-#   floor          ŷ = E_η[y | covariates, dose history, time]. The L2-optimal
-#                  covariate-only prediction, so a lower bound on RMSE.
-#   no covariates  ŷ = E_{η, covariates}[y | dose history, time]. The best
-#                  prediction that ignores the covariates, obtained by
-#                  shuffling covariate vectors between subjects.
-#
-# Both expectations are approximated by Monte Carlo averages of simulated
-# observations.
+#   floor      the true model with its true parameters. The expected prediction of
+#              the true model is the L2-optimal covariate-only prediction, so this
+#              is a lower bound on RMSE.
+#   baseline   the covariate-free model fitted above (`naive_fit`): what one gets
+#              from the training data without using the covariates.
 
-const COVS = [:c1, :c2, :c3, :c4, :c5, :c6]
-
-"Return a copy of `df` in which whole covariate vectors are permuted between subjects."
-function shuffle_covariates(df, rng)
-  ids = unique(df.id)
-  firstrow = Dict(r.id => r for r in eachrow(unique(df, :id)))
-  donor = Dict(zip(ids, shuffle(rng, ids)))
-  out = copy(df)
-  for c in COVS
-    out[!, c] = [firstrow[donor[id]][c] for id in df.id]
-  end
-  return out
-end
-
-function dgm_reference_rmse(df_obs, model, params, split; use_covariates=true, n_samples=200)
-  pop = read_pumas(df_obs; observations=[:y_pk, :y_pd], covariates=COVS)
+function expected_prediction_rmse(df_obs, model, params; n_samples=200)
+  pop = read_pumas(df_obs; observations=[:y_pk, :y_pd], covariates=[:c1, :c2, :c3, :c4, :c5, :c6])
   df_preds = mapreduce(vcat, 1:n_samples) do r
-    rpop = use_covariates ? pop :
-           read_pumas(shuffle_covariates(df_obs, StableRNG(40000 + r)); observations=[:y_pk, :y_pd], covariates=COVS)
-    sims = simobs(model, rpop, params; rng=StableRNG(30000 + r))
+    sims = simobs(model, pop, params; rng=StableRNG(30000 + r))
     mapreduce(vcat, sims) do s
       df_sim = DataFrame(Subject(s))
       df_sim[!, [:id, :time, :evid, :y_pk, :y_pd]]
@@ -366,30 +347,28 @@ function dgm_reference_rmse(df_obs, model, params, split; use_covariates=true, n
       :pred_pd = mean(skipmissing(:y_pd))
     end
   end
-  df_obs_obs = @rsubset(df_obs, :evid == 0)
-  joined = innerjoin(df_obs_obs, preds_avg, on=[:id, :time])
+  joined = innerjoin(@rsubset(df_obs, :evid == 0), preds_avg, on=[:id, :time])
   pk_mask = .!ismissing.(joined.y_pk) .& .!isnan.(joined.pred_pk)
   pd_mask = .!ismissing.(joined.y_pd) .& .!isnan.(joined.pred_pd)
   return (;
-    split,
-    prediction=use_covariates ? "True model (floor)" : "True model, covariates ignored",
     rmse_pk=sqrt(mean((joined.y_pk[pk_mask] .- joined.pred_pk[pk_mask]) .^ 2)),
     rmse_pd=sqrt(mean((joined.y_pd[pd_mask] .- joined.pred_pd[pd_mask]) .^ 2)),
-    n_pk=sum(pk_mask),
-    n_pd=sum(pd_mask),
   )
 end
 
+references = (
+  ("Model without covariates, fitted to the training data", naive_model, coef(naive_fit)),
+  ("True model (floor)", truemod, p_true),
+)
 baseline_df = DataFrame([
-  dgm_reference_rmse(d, truemod, p_true, split; use_covariates)
-  for (d, split) in ((df_test, "Test"), (df_train, "Train")) for use_covariates in (false, true)
+  (; Split=split, Prediction=label, expected_prediction_rmse(d, model, params)...)
+  for (d, split) in ((df_test, "Test"), (df_train, "Train")) for (label, model, params) in references
 ])
 show(baseline_df; allrows=true, allcols=true)
 println()
 
 baseline_long = stack(
-  rename(baseline_df[!, [:split, :prediction, :rmse_pk, :rmse_pd]],
-    :split => "Split", :prediction => "Prediction", :rmse_pk => "y_pk (mg/L)", :rmse_pd => "y_pd (response units)"),
+  rename(baseline_df, :rmse_pk => "y_pk (mg/L)", :rmse_pd => "y_pd (response units)"),
   Not([:Split, :Prediction]); variable_name=:Endpoint, value_name=:RMSE,
 )
 
@@ -403,4 +382,3 @@ baseline_table = listingtable(
 open(joinpath(asset_dir, "dgm_baseline_rmse.html"), "w") do f
   show(f, MIME("text/html"), baseline_table)
 end
-
