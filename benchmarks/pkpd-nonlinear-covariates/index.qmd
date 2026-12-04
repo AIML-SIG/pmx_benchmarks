@@ -20,19 +20,11 @@ The task is to predict individual PK and PD time courses from baseline covariate
 
 The structural model is given: a known map from a subject's parameters and dose history to time courses. How the parameters are distributed across subjects is not given: which of them vary, by how much, and how much of that variation follows the covariates. Subjects differ in how well their data determine their parameters, so the training data cannot simply be reduced to one set of parameter estimates per subject. Predictions for held-out test subjects use covariates and dose history only and are scored by RMSE per endpoint. This is a deliberately simple, unit-test style benchmark (see *Scope and Limitations*).
 
-## Motivation
-
-**Why should this dataset be added to this repository?** Flexible covariate models (machine-learning covariate screens, neural networks on covariates, nonparametric covariate effects inside NLME) are usually evaluated on data where the true covariate relationships are unknown, or on simulations built for a single paper. This benchmark tests one capability, learning *nonlinear, interacting* covariate-to-parameter relationships from longitudinal PK-PD data, with a known ground truth and therefore a known best achievable score.
-
-**Which existing datasets are most similar?** Teaching datasets such as theophylline and warfarin have real covariates, but their true effects are unknown, so they cannot show whether a method recovered the right relationship. Simulation studies of covariate model building often use linear or power-law effects and are rarely published as reusable datasets with a fixed split and task.
-
-**How is this submission different?** Some of the covariate effects can be represented by a standard additive covariate model and some cannot, so such models help but leave measurable performance on the table. Subjects differ in how informative their data are, which penalises methods that treat per-subject parameter estimates as if they were data. The metric, RMSE on covariate-only prediction, can be computed for any model class, and the published data-generating model gives the best achievable score (see *Task*).
-
 ## Background
 
 Covariates are usually included in pharmacometric models through linear or power relationships with individual parameters. Covariate effects are not always that simple, and strongly nonlinear or interacting effects are harder to find and use.
 
-A common shortcut is to fit a model without covariates, take each subject's estimated parameters, and look for covariate relationships in those estimates. The estimates are only as good as each subject's data: where the data say little, the estimate is pulled towards the population average, and the covariate signal is flattened with it. Here that pull differs between subjects and between parameters (see *How Informative Are the Data?*).
+The data are simulated, so the true covariate relationships are known and the best achievable score can be stated. Some of the covariate effects can be represented by a standard additive covariate model and some cannot, so such models help but leave measurable performance on the table.
 
 Six numerical baseline covariates are provided. On the test set, a model fitted without them scores an RMSE of 0.070 for PK and 0.44 for PD, where the true model scores 0.055 and 0.29 (see *Task*).
 
