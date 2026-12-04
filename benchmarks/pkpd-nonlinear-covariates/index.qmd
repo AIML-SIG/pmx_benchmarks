@@ -26,7 +26,7 @@ The structural model is given: a known map from a subject's parameters and dose 
 
 **Which existing datasets are most similar?** Teaching datasets such as theophylline and warfarin have real covariates, but their true effects are unknown, so they cannot show whether a method recovered the right relationship. Simulation studies of covariate model building often use linear or power-law effects and are rarely published as reusable datasets with a fixed split and task.
 
-**How is this submission different?** Two of the four covariate effects can be represented by a standard additive covariate model and two cannot, so such models help but leave measurable performance on the table. Subjects differ in how informative their data are, which penalises methods that treat per-subject parameter estimates as if they were data. The metric, RMSE on covariate-only prediction, can be computed for any model class, and the published data-generating model gives the best achievable score (see *Task*).
+**How is this submission different?** Some of the covariate effects can be represented by a standard additive covariate model and some cannot, so such models help but leave measurable performance on the table. Subjects differ in how informative their data are, which penalises methods that treat per-subject parameter estimates as if they were data. The metric, RMSE on covariate-only prediction, can be computed for any model class, and the published data-generating model gives the best achievable score (see *Task*).
 
 ## Background
 
@@ -34,7 +34,7 @@ Covariates are usually included in pharmacometric models through linear or power
 
 A common shortcut is to fit a model without covariates, take each subject's estimated parameters, and look for covariate relationships in those estimates. The estimates are only as good as each subject's data: where the data say little, the estimate is pulled towards the population average, and the covariate signal is flattened with it. Here that pull differs between subjects and between parameters (see *How Informative Are the Data?*).
 
-Six numerical baseline covariates affect parameters of the data-generating model. Ignoring them raises the best achievable test RMSE from 0.055 to 0.070 for PK and from 0.29 to 0.44 for PD (see *Task*).
+Six numerical baseline covariates are provided. Ignoring them raises the best achievable test RMSE from 0.055 to 0.070 for PK and from 0.29 to 0.44 for PD (see *Task*).
 
 ## Data Generation
 
@@ -52,13 +52,13 @@ $$
 \frac{dA_{central}}{dt} = K_a \cdot A_{depot} - \frac{CL}{V_c} \cdot A_{central}
 $$
 
-**Pharmacodynamic Model (indirect response):**
+**Pharmacodynamic model (indirect response):**
 
 $$
 \frac{dR}{dt} = K_{in} \cdot (1 + EFF) - K_{out} \cdot R
 $$
 
-**Drug Effect (Emax model):**
+**Drug effect (sigmoid Emax model):**
 
 $$
 EFF = \frac{S_{max} \cdot C_p^n}{SC_{50}^n + C_p^n}
@@ -72,7 +72,7 @@ No parameter values are given on this page: no typical values, no between-subjec
 
 ### Covariate Effects
 
-Six abstract covariates ($c_1$ to $c_6$) affect four model parameters. The exact relationships are what the benchmark asks you to learn, so they are collapsed by default (see *Task*). They are shown so that readers can see what class of problem the benchmark tests.
+Six abstract covariates ($c_1$ to $c_6$) are provided. How they act on the model is what the benchmark asks you to learn, so the true relationships are collapsed by default (see *Task*). They are shown so that readers can see what class of problem the benchmark tests.
 
 ::: {.callout-warning collapse="true" title="Spoiler: the true covariate effects"}
 
@@ -98,11 +98,11 @@ $$
 CL = tvCL \cdot \left(\frac{c_2}{20}\right)^{0.5} \cdot \exp(\eta_4)
 $$
 
-A standard covariate model with additive linear and log terms can represent the power and saturation effects almost exactly. It cannot represent the interaction or the mismatch effect.
+A standard covariate model with additive linear and log terms represents the power and saturation effects almost exactly (R-squared above 0.99), captures about a third of the mismatch effect, and none of the interaction.
+
+Further simplifications: all six covariates are relevant, they are sampled independently of each other, and every covariate effect acts on the typical value of a parameter only, so the between-subject variability around it does not depend on the covariates.
 
 :::
-
-All covariate effects act on the typical value of a parameter only; the between-subject variability around it does not depend on the covariates.
 
 ### Variability
 
@@ -124,7 +124,7 @@ Subjects differ in their parameters, partly because of the covariates and partly
 
 **Covariates:**
 
-The six covariates are continuous and are sampled independently of each other. Their distributions are not described here; they can be seen in the data (see *Dataset Overview*).
+The six covariates are continuous. Their distributions are not described here; they can be seen in the data (see *Dataset Overview*).
 
 ### Study Design
 
@@ -184,16 +184,16 @@ For those four, the figure compares each training subject's posterior variance w
 
 | Parameter | Median ratio | Subjects with a ratio above 0.3 |
 |-----------|--------------|---------------------------------|
-| $K_{out}$ | 0.07 | 1% |
-| $CL$ | 0.02 | 7% |
 | $K_a$ | 0.02 | 11% |
+| $CL$ | 0.02 | 7% |
 | $S_{max}$ | 0.24 | 44% |
+| $K_{out}$ | 0.07 | 1% |
 
-The information differs between parameters and between subjects. $K_{out}$ is well determined for everyone. $K_a$ and $CL$ are well determined for most subjects but not for the sparsely sampled ones. $S_{max}$ is poorly determined for nearly half of them. Per-subject parameter estimates from such a model are therefore shrunk towards the population average by amounts that vary from subject to subject, and a covariate relationship read off those estimates is distorted accordingly.
+The information differs between parameters and between subjects. $K_{out}$ is well determined for everyone. $K_a$ and $CL$ are well determined except in subjects without PK-only samples after the doses. For $S_{max}$, 44% of the subjects keep more than 30% of the prior variance. Per-subject parameter estimates from such a model are therefore shrunk towards the population average by amounts that vary from subject to subject, and a covariate relationship read off those estimates is distorted accordingly.
 
 ## Task: Predictive Performance
 
-**Objective.** Predict `y_pk` and `y_pd` at every observation time for each test subject, given only that subject's covariates and dose history. No observations from the test subject may be used.
+**Objective.** Predict `y_pk` and `y_pd` at every observation time for each test subject, given only that subject's covariates, dose history and observation times. No observed values from the test subject may be used.
 
 **Given and not given.**
 
@@ -214,9 +214,9 @@ The two numbers are reported separately.
 **Reference RMSEs.** The table gives two reference points per split, both computed with the true model and its true parameters:
 
 - **True model (floor):** each prediction is the mean of simulated observations for that subject's covariates and doses, averaged over the random effects (Monte Carlo, 200 draws). Residual error and the random part of the between-subject variability cannot be predicted from covariates, so no covariate-only prediction can do meaningfully better.
-- **True model, covariates ignored:** the same, but with covariates shuffled between subjects. This is the best prediction that makes no use of the covariates.
+- **True model, covariates ignored:** the same, but with each subject's covariates replaced, in each of the 200 simulations, by those of a randomly chosen subject from the same split, so that the prediction averages over the covariate distribution. This is the best prediction that makes no use of the covariates.
 
-A result on the test rows should fall between the two.
+A good covariate model scores between the two on the test rows. A score above the upper reference is worse than the true model with the covariates ignored.
 
 ```{=html}
 {{< include assets/dgm_baseline_rmse.html >}}
@@ -231,9 +231,8 @@ A result on the test rows should fall between the two.
 What has been simplified:
 
 - **Uneven but clean sampling.** Subjects differ in how many samples they have, but nothing is missing for a reason: there is no dropout, and the sampling does not depend on the outcome.
-- **Independent abstract covariates.** Six continuous covariates, sampled independently, never missing, and all of them relevant. No correlation, no missingness, and no selection among many candidates.
-- **Covariate-independent variability.** Covariates shift typical parameter values only, not the variability around them.
-- **One dose level and route.** All subjects receive 1 to 3 doses of 1 mg. No test of generalization across regimens.
+- **Simple covariates.** Six continuous abstract covariates, never missing, with no selection among many candidates. Further simplifications in how they are distributed and how they act are listed in the spoiler under *Covariate Effects*.
+- **One dose level and route.** All subjects receive 1 to 3 doses of 1 mg. No test of generalisation across regimens.
 - **Known, correctly specified structure.** The structural model is given, and it is exactly the one that generated the data. This is the main limit on the benchmark's realism, and it is deliberate. The data-generating structure is a standard one that a conventional model-building search would try early and find. With the truth inside that search space, the conventional approach would be hard to beat, and the dataset could not judge structural model identification without a bias in its favour. The task therefore conditions on the structure being known and tests only what has to be learned beyond it. There is no test of structural model building or of robustness to a misspecified structure.
 - **Fast response.** The PD response follows the concentration closely, with little of the delay typical of indirect-response systems.
 - **Simple noise.** Residual error is additive and Gaussian with no limit of quantification, so about 15% of the PK observations and a few PD observations are negative.
@@ -264,4 +263,4 @@ julia --project=. generate_data.jl
 
 ## License
 
-This dataset is published under the MIT licence, the repository default. Retain the copyright and license notice when redistributing it. If you use it in academic work, a citation to the benchmark page is appreciated.
+This dataset is published under the MIT licence, the repository default. Retain the copyright and licence notice when redistributing it. If you use it in academic work, a citation to the benchmark page is appreciated.

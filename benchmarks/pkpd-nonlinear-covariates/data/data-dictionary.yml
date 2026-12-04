@@ -41,7 +41,7 @@ amt:
   short: Dose amount
   type: numeric
   unit: mg
-  comment: 1.0 mg per dose event; 0 for observation rows.
+  comment: 1.0 mg per dose event; missing for observation rows.
 
 cmt:
   short: Compartment
