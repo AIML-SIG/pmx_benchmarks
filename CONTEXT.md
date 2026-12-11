@@ -38,8 +38,9 @@ these datasets in its evaluations.
   development pipeline
 - Have a specified train/test split where the evaluation of performance will be on the test
 - Declare its track via the `goal` field in `metadata.yml` (`generic` or `grand_challenge`)
-- Include a "letter to the editor" style motivation section stating why the dataset belongs
-  here, which existing datasets are most similar, and how this one differs
+- Include a "letter to the editor" style motivation in the pull request description, stating
+  why the dataset belongs here, which existing datasets are most similar, and how this one
+  differs. It is addressed to reviewers and is not part of the benchmark page
 
 ## Additional requirements for Goal 2
 
