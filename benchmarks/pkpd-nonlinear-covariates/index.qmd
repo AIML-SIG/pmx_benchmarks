@@ -1,0 +1,262 @@
+---
+title: "Nonlinear Covariate-Conditioned PK-PD Prediction"
+subtitle: "Synthetic data from an indirect-response model; predict held-out subjects' time courses from baseline covariates"
+description: "A synthetic PK-PD dataset in which baseline covariates explain part of the between-subject variability through nonlinear and interacting effects. Predict the PK and PD time courses of held-out subjects from their covariates and dose history alone."
+author:
+  - name: Niklas Korsbo
+    affiliation: Pumas-AI
+date: 2026-12-04
+resources:
+  - data/train.csv
+  - data/test.csv
+  - data/data-dictionary.yml
+---
+
+**Data:** [train.csv](data/train.csv){download="train.csv"} | [test.csv](data/test.csv){download="test.csv"} | [data dictionary](data/data-dictionary.yml)
+
+## Abstract
+
+The task is to predict individual PK and PD time courses from baseline covariates that account, nonlinearly, for some of the between-subject variability. The data are synthetic: PK concentrations and a PD response generated from an indirect response model, with dosing and sampling that differ between subjects. The training data contain 300 subjects with, on average, 10 PK and 8 PD observations each, ranging from 3 to 19 and from 3 to 13.
+
+The structural model is given: a known map from a subject's parameters and dose history to time courses. How the parameters are distributed across subjects is not given: which of them vary, by how much, and how much of that variation follows the covariates. Subjects differ in how well their data determine their parameters, so the training data cannot simply be reduced to one set of parameter estimates per subject. Predictions for held-out test subjects use covariates and dose history only and are scored by RMSE per endpoint. This is a deliberately simple, unit-test style benchmark (see *Scope and Limitations*).
+
+## Background
+
+Covariates are usually included in pharmacometric models through linear or power relationships with individual parameters. Covariate effects are not always that simple, and strongly nonlinear or interacting effects are harder to find and use.
+
+The data are simulated, so the true covariate relationships are known and the best achievable score can be stated. Some of the covariate effects can be represented by a standard additive covariate model and some cannot, so such models help but leave measurable performance on the table.
+
+Six numerical baseline covariates are provided. On the test set, a model fitted without them scores an RMSE of 0.070 for PK and 0.44 for PD, where the true model scores 0.055 and 0.29 (see *Task*).
+
+## Data Generation
+
+### True Model Structure
+
+The data were generated using an indirect response model with Emax-type drug stimulation of response production:
+
+**Pharmacokinetic model (one compartment with first-order absorption):**
+
+$$
+\frac{dA_{depot}}{dt} = -K_a \cdot A_{depot}
+$$
+
+$$
+\frac{dA_{central}}{dt} = K_a \cdot A_{depot} - \frac{CL}{V_c} \cdot A_{central}
+$$
+
+**Pharmacodynamic model (indirect response):**
+
+$$
+\frac{dR}{dt} = K_{in} \cdot (1 + EFF) - K_{out} \cdot R
+$$
+
+**Drug effect (sigmoid Emax model):**
+
+$$
+EFF = \frac{S_{max} \cdot C_p^n}{SC_{50}^n + C_p^n}
+$$
+
+where $C_p = A_{central} / V_c$ is the plasma concentration. Doses enter the depot, and the response starts at its baseline, $R(0) = K_{in} / K_{out}$.
+
+### Parameter Values
+
+No parameter values are given on this page: no typical values, no between-subject variances and no residual error magnitudes. All of them are to be learned from the training data (see *Task*). Known population values would give away how much of each parameter's variability the covariates explain, simply by comparison with a fitted model. The values were chosen without biological inspiration and are in `scripts/generate_data.jl`, for reproducibility only.
+
+### Covariate Effects
+
+Six abstract covariates ($c_1$ to $c_6$) are provided. How they act on the model is what the benchmark asks you to learn, so the true relationships are collapsed by default (see *Task*). They are shown so that readers can see what class of problem the benchmark tests.
+
+::: {.callout-warning collapse="true" title="Spoiler: the true covariate effects"}
+
+Here $tvX$ is the typical value of parameter $X$ and $\eta_i$ are independent, normally distributed random effects. Their values and variances are not given.
+
+**Absorption rate ($K_a$), interaction effect:**
+$$
+K_a = tvK_a \cdot \exp\left(\eta_1 + 1.5 \cdot \left(\text{logistic}(2 \cdot c_3 \cdot c_4) - 0.5\right)\right)
+$$
+
+**Response elimination ($K_{out}$), mismatch effect (non-monotonic, highest when $c_5 \approx c_6$):**
+$$
+K_{out} = tvK_{out} \cdot \exp\left(\eta_2 + \exp\left(-\left(\frac{c_5 - c_6}{4}\right)^2\right) - 0.54\right)
+$$
+
+**Maximum stimulation ($S_{max}$), saturation effect:**
+$$
+S_{max} = tvS_{max} \cdot \exp\left(\eta_3 + 8 \cdot \left(\frac{c_1}{10 + c_1} - 0.476\right)\right)
+$$
+
+**Clearance ($CL$), power effect:**
+$$
+CL = tvCL \cdot \left(\frac{c_2}{20}\right)^{0.5} \cdot \exp(\eta_4)
+$$
+
+A standard covariate model with additive linear and log terms represents the power and saturation effects almost exactly (R-squared above 0.99), captures about a third of the mismatch effect, and none of the interaction.
+
+Further simplifications: all six covariates are relevant, and every covariate effect acts on the typical value of a parameter only, so the between-subject variability around it does not depend on the covariates.
+
+:::
+
+### Variability
+
+**Residual error (observation model):**
+
+$$
+y_{PK} = C_p + \epsilon_{PK}, \quad \epsilon_{PK} \sim N(0, \sigma_{PK}^2)
+$$
+
+$$
+y_{PD} = R + \epsilon_{PD}, \quad \epsilon_{PD} \sim N(0, \sigma_{PD}^2)
+$$
+
+The form of the residual error is given; its magnitudes are not.
+
+**Between-subject variability:**
+
+Subjects differ in their parameters, partly because of the covariates and partly at random. Which parameters vary between subjects, by how much, and how much of that follows the covariates is not given: it has to be learned from the data. *How Informative Are the Data?* shows what the simplest possible model finds.
+
+**Covariates:**
+
+The six covariates are continuous. Their distributions are not described here; they can be seen in the data (see *Dataset Overview*).
+
+### Study Design
+
+- **Dosing:** 1 to 3 oral doses of 1 mg. The first is at time 0 and later ones follow at random, Gamma-distributed intervals.
+- **Samples at dose times:** one sample at each dose time, taken before that dose has any effect, with both PK and PD.
+- **Extra PK samples:** 0, 1 or 2 PK-only samples after each dose, about 0.4 h after it on average and at most about 1.2 h. The number is the same after every dose of a subject, and about a third of the subjects fall in each group. PD is not recorded at these times.
+- **Remaining samples:** 2 to 10 further samples with both PK and PD at irregular times, spread over roughly 10 h (the last observation falls between about 4 and 17 h).
+
+In total, each subject has 3 to 19 PK and 3 to 13 PD observations, 10 and 8 on average. The spread is deliberate: it makes some subjects far more informative than others.
+
+## Dataset Description
+
+### Variables
+
+The columns of `data/train.csv` and `data/test.csv` (download links are at the top of this page) are documented in
+[`data/data-dictionary.yml`](data/data-dictionary.yml) using a
+[yspec](https://github.com/metrumresearchgroup/yspec)-style YAML schema.
+
+At a glance:
+
+| Column | Description |
+|--------|-------------|
+| `id` | Subject identifier |
+| `time` | Time since first event (hours) |
+| `evid` | Event ID (0=observation, 1=dose) |
+| `y_pk` | PK observation (concentration, mg/L) |
+| `y_pd` | PD observation (response units) |
+| `amt` | Dose amount (mg) |
+| `cmt` | Compartment (1=Depot for dosing) |
+| `c1` to `c6` | Covariates |
+| `split` | Dataset split ("train" or "test") |
+
+### Sample Size
+
+- **Training set:** 300 subjects, 3,012 observation records (3,012 `y_pk` and 2,418 `y_pd` values)
+- **Test set:** 1,000 subjects, 10,121 observation records (10,121 `y_pk` and 8,048 `y_pd` values)
+
+### Dataset Overview
+
+Summary of all rows of `train.csv`, observation and dose records together.
+
+```{=html}
+{{< include assets/overview_table.html >}}
+```
+
+### Sample Trajectories
+
+![PK concentration (top row) and PD response (bottom row) of the first six training subjects. Dashed lines mark doses.](assets/sample_trajectories.png)
+
+### How Informative Are the Data?
+
+The simplest model one can fit under the conditions of the task is the given structural model with an independent normal random effect on the log of every structural parameter, no covariates, and all parameters estimated from the training data. Fitted that way (FOCE), it estimates the between-subject variance of four parameters as zero ($V_c$, $n$, $SC_{50}$ and $K_{in}$) and finds variability in the other four. This is what that model finds in the training data. It is not information given as part of the task, and a different model may distribute the variability differently.
+
+For those four, the figure compares each training subject's posterior variance with the estimated population (prior) variance, using the normal approximation of the posterior at the subject's empirical Bayes estimate. A ratio near 0 means the subject's data determine the parameter well. A ratio near 1 means the data add almost nothing, and the subject's estimate is essentially the population average.
+
+![Posterior variance relative to prior variance for each training subject, under a covariate-free model with normal random effects on all structural parameters. Only the four parameters with non-zero estimated variance are shown.](assets/information_per_subject.png)
+
+| Parameter | Median ratio | Subjects with a ratio above 0.3 |
+|-----------|--------------|---------------------------------|
+| $K_a$ | 0.02 | 11% |
+| $CL$ | 0.02 | 7% |
+| $S_{max}$ | 0.24 | 44% |
+| $K_{out}$ | 0.07 | 1% |
+
+The information differs between parameters and between subjects. $K_{out}$ is well determined for everyone. $K_a$ and $CL$ are well determined except in subjects without PK-only samples after the doses. For $S_{max}$, 44% of the subjects keep more than 30% of the prior variance. Per-subject parameter estimates from such a model are therefore shrunk towards the population average by amounts that vary from subject to subject, and a covariate relationship read off those estimates is distorted accordingly.
+
+## Task: Predictive Performance
+
+**Objective.** Predict `y_pk` and `y_pd` at every observation time for each test subject, given only that subject's covariates, dose history and observation times. No observed values from the test subject may be used.
+
+**Given and not given.**
+
+- **Given:** the structural model (the equations in *True Model Structure*) and the form of the residual error. Together they are a known map from a subject's parameters and dose history to observations. Using it is optional; models that map covariates, doses and time directly to predictions are equally valid. *Scope and Limitations* explains why the structure is given.
+- **Not given:** how the parameters are distributed across subjects. That covers which parameters vary, by how much, how they depend on the covariates, and every parameter value, including the residual error magnitudes. All of it is to be learned from `train.csv`.
+
+The true covariate effects are shown in a collapsed block on this page, and the complete data-generating model is in `scripts/generate_data.jl`, for transparency and reproducibility. Do not use either for fitting, initialisation or model selection.
+
+**Metric.** RMSE per endpoint, over the test rows where that endpoint is observed:
+
+$$
+\text{RMSE}_{\text{pk}} = \sqrt{\frac{1}{N_{\text{pk}}} \sum_{(i,t)} \left(y_{\text{pk},i,t} - \hat{y}_{\text{pk},i,t}\right)^2}, \quad
+\text{RMSE}_{\text{pd}} = \sqrt{\frac{1}{N_{\text{pd}}} \sum_{(i,t)} \left(y_{\text{pd},i,t} - \hat{y}_{\text{pd},i,t}\right)^2}
+$$
+
+The two numbers are reported separately.
+
+**What is scored.** The metric compares one number per observation with the observed value. The prediction that minimises squared error is the *expected prediction*: the expected value of the observation given the subject's covariates and doses, averaged over the between-subject variability that the covariates do not explain. This is EPRED in NONMEM terminology.
+
+It is not the typical-subject prediction (PRED), which sets the random effects to zero. Because the model is nonlinear in its parameters, the curve of the typical subject is not the average curve, and it scores slightly worse. It is also not a predictive distribution. If you use a mixed-effects model, report its expected prediction, obtained by averaging over the random effects, not its typical-subject prediction. A model without random effects that is trained on squared error estimates the expected prediction directly.
+
+**Reference RMSEs.** The table gives two reference points per split. Both are RMSEs of expected predictions. Each prediction is the mean of 200 simulated observations for that subject and time, with the random effects sampled from the model's distribution in every simulation, not set to zero:
+
+- **True model (floor):** the true model with its true parameters. Residual error and the random part of the between-subject variability cannot be predicted from covariates, so no covariate-only prediction can do meaningfully better. With 200 simulations the Monte Carlo error is a fraction of a percent, in the direction of a slightly too high floor.
+- **Model without covariates, fitted to the training data:** the covariate-free model described in *How Informative Are the Data?*. This is what the training data give without using the covariates.
+
+A good covariate model scores between the two on the test rows. A score above the upper reference is worse than not using the covariates at all.
+
+```{=html}
+{{< include assets/dgm_baseline_rmse.html >}}
+```
+
+**Why RMSE and not a likelihood?** A likelihood-based score needs a tractable likelihood and integration over random effects, which not every model class provides. RMSE can be computed for any model that produces a point prediction. The cost is that it scores the predicted mean only.
+
+## Scope and Limitations
+
+**This is a deliberately simple benchmark, closer to a unit test than to a realistic drug-development problem.** It isolates one question: can a model learn nonlinear covariate-to-parameter relationships from longitudinal data in which subjects differ in how informative they are? A good result here shows that and nothing broader.
+
+What has been simplified:
+
+- **Uneven but clean sampling.** Subjects differ in how many samples they have, but nothing is missing for a reason: there is no dropout, and the sampling does not depend on the outcome.
+- **Simple covariates.** Six continuous abstract covariates, sampled independently of each other and never missing. No correlation between covariates, no missingness, and no selection among many candidates. Further simplifications in how they act are listed in the spoiler under *Covariate Effects*.
+- **One dose level and route.** All subjects receive 1 to 3 doses of 1 mg. No test of generalisation across regimens.
+- **Known, correctly specified structure.** The structural model is given, and it is exactly the one that generated the data. This is the main limit on the benchmark's realism, and it is deliberate. The data-generating structure is a standard one that a conventional model-building search would try early and find. With the truth inside that search space, the conventional approach would be hard to beat, and the dataset could not judge structural model identification without a bias in its favour. The task therefore conditions on the structure being known and tests only what has to be learned beyond it. There is no test of structural model building or of robustness to a misspecified structure.
+- **Fast response.** The PD response follows the concentration closely, with little of the delay typical of indirect-response systems.
+- **Simple noise.** Residual error is additive and Gaussian with no limit of quantification, so about 15% of the PK observations and a few PD observations are negative.
+- **Point-prediction metric.** RMSE says nothing about predictive uncertainty: a model with badly wrong variability can score as well as a calibrated one.
+- **Public answer, self-evaluated.** The true model and the test outcomes are published, so results rest on the honesty of whoever reports them. This is not a leaderboard.
+- **One simulated dataset.** A single realisation with a fixed seed, so small differences between methods should not be over-read.
+
+## Train/Test Split
+
+300 training subjects (ids 1 to 300) and 1,000 test subjects (ids 301 to 1300). All subjects are simulated independently from the same design, so the split is equivalent to a random one. The training set is kept small so that data are limiting; the large test set keeps evaluation noise low.
+
+**The test set includes the answers.** `test.csv` contains the observed `y_pk` and `y_pd` values, so the benchmark is self-evaluated. Results are only meaningful if the test observations were not used for fitting, tuning or model selection.
+
+## Reproducibility
+
+The data generation is reproducible with the provided Julia script:
+
+```bash
+cd scripts
+julia --project=. generate_data.jl
+```
+
+**Requirements:** Pumas 2.7 or later, which needs a licence. The published files were generated with Pumas 2.9.1 on Julia 1.11.7.
+
+## References
+
+- Dayneka NL, Garg V, Jusko WJ. Comparison of four basic models of indirect pharmacodynamic responses. *J Pharmacokinet Biopharm.* 1993;21(4):457-478.
+
+## License
+
+This dataset is published under the MIT licence, the repository default. Retain the copyright and licence notice when redistributing it. If you use it in academic work, a citation to the benchmark page is appreciated.
