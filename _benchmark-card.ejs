@@ -1,0 +1,53 @@
+<%
+// Benchmark cards for the listing on benchmarks.qmd.
+// Each item is one benchmarks/<name>/metadata.yml; every field of that file is available here.
+// Format examples (status: format_example) are described separately on the page, not listed.
+const goals = { generic: "Generic benchmark", grand_challenge: "Grand challenge" };
+const fmtNum = (n) => (typeof n === "number" ? n.toLocaleString("en-US") : n);
+const fmtDate = (d) => {
+  if (!d) return "";
+  const date = new Date(d);
+  return isNaN(date) ? String(d) : date.toLocaleDateString("en-US", { year: "numeric", month: "long", timeZone: "UTC" });
+};
+const benchmarks = items.filter((item) => item.status !== "format_example");
+%>
+<% if (benchmarks.length === 0) { %>
+<p>No benchmarks have been accepted yet.</p>
+<% } %>
+<% for (const item of benchmarks) {
+  const page = `benchmarks/${item.name}/index.html`;
+  const dataUrl = `https://github.com/AIML-SIG/pmx_benchmarks/tree/main/benchmarks/${item.name}/data`;
+  const facts = [
+    goals[item.goal] ?? item.goal,
+    item.data_type ? `${item.data_type} data` : null,
+    item.version ? `v${item.version}` : null,
+    fmtDate(item.date),
+  ].filter(Boolean);
+  const authors = (item.authors ?? [])
+    .map((a) => (a.affiliation ? `${a.name} (${a.affiliation})` : a.name))
+    .join(", ");
+  const hasDoi = item.doi && item.doi !== "TBD";
+%>
+<div class="benchmark-card">
+  <h3 class="anchored"><a href="<%- page %>"><%= item.title %></a></h3>
+  <p class="benchmark-facts"><%= facts.join(" · ") %></p>
+  <% if (authors) { %><p class="benchmark-authors"><%= authors %></p><% } %>
+  <p><%= item.description %></p>
+  <dl class="benchmark-stats">
+    <% if (item.n_subjects_train !== undefined) { %>
+    <dt>Subjects</dt><dd><%= fmtNum(item.n_subjects_train) %> train, <%= fmtNum(item.n_subjects_test) %> test</dd>
+    <% } %>
+    <% if (item.tasks && item.tasks.length) { %>
+    <dt>Tasks</dt>
+    <dd><%= item.tasks.map((t) => `${t.name} (${t.metric})`).join(", ") %></dd>
+    <% } %>
+    <% if (hasDoi) { %>
+    <dt>DOI</dt><dd><a href="https://doi.org/<%- item.doi %>"><%= item.doi %></a></dd>
+    <% } %>
+  </dl>
+  <% if (item.keywords && item.keywords.length) { %>
+  <p class="benchmark-keywords"><% for (const k of item.keywords) { %><span class="badge rounded-pill text-bg-light"><%= k %></span> <% } %></p>
+  <% } %>
+  <p class="benchmark-links"><a href="<%- page %>">View the benchmark</a> · <a href="<%- dataUrl %>">Data files</a></p>
+</div>
+<% } %>

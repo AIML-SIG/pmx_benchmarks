@@ -157,6 +157,40 @@ body.quarto-dark .benchmark-card:hover {
   box-shadow: 0 4px 6px rgba(255,255,255,0.1);
 }
 
+.benchmark-card h3 {
+  margin-top: 0;
+}
+
+.benchmark-facts,
+.benchmark-authors {
+  margin-bottom: 0.25em;
+  color: var(--bs-secondary-color);
+  font-size: 0.9em;
+}
+
+.benchmark-authors {
+  margin-bottom: 0.75em;
+}
+
+.benchmark-stats {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2em 1em;
+  font-size: 0.9em;
+}
+
+.benchmark-stats dd {
+  margin: 0;
+}
+
+.benchmark-keywords .badge {
+  font-weight: normal;
+}
+
+.benchmark-links {
+  margin-bottom: 0;
+}
+
 /* Improve link visibility in dark mode */
 body.quarto-dark a:not(.btn):not(.nav-link) {
   color: var(--secondary-color);
