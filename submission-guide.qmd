@@ -162,7 +162,8 @@ keywords:
 data_type: synthetic   # synthetic | semi-synthetic | real
 therapeutic_area: oncology
 n_subjects: 250
-n_observations: 2500
+n_endpoints: 1         # distinct outcome variables, e.g. 2 for a PK and a PD endpoint
+n_observations: 2500   # non-missing outcome values, summed over endpoints; dose records are not counted
 tasks:
   - name: prediction-accuracy
     type: regression

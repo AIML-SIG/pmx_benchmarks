@@ -18,6 +18,7 @@ therapeutic_area: general
 n_subjects: 2
 n_subjects_train: 1
 n_subjects_test: 1
+n_endpoints: 1
 n_observations: 6
 n_observations_train: 3
 n_observations_test: 3
