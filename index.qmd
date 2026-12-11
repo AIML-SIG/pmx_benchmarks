@@ -100,6 +100,6 @@ Offer to review a submission, help define useful evaluation tasks, or try the re
 
 ::: {.home-status}
 
-**Where we are now.** The [benchmark page](benchmarks.qmd) contains a format example with small illustrative data files, rather than an accepted community benchmark. We are inviting community input and the first submissions.
+**Where we are now.** The first community benchmarks are available on the [benchmark page](benchmarks.qmd), alongside a format example for contributors. We are inviting community input and further submissions.
 
 :::
